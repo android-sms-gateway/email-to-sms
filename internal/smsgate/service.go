@@ -52,6 +52,7 @@ func (s *Service) Send(ctx context.Context, phone, message, username, password s
 		DeviceID:           "",
 		Message:            "",
 		DataMessage:        nil,
+		MmsMessage:         nil,
 		IsEncrypted:        false,
 		SimNumber:          nil,
 		WithDeliveryReport: nil,

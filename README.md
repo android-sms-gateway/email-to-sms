@@ -36,7 +36,7 @@ The Email-to-SMS Bridge lets any existing email-based notification system send S
 
 ## 📦 Prerequisites
 
-- Go 1.25.7+ for building from source
+- Go 1.26.0+ for building from source
 - An SMSGate account
 - SMTP client that supports `AUTH PLAIN` (most email systems)
 
@@ -53,18 +53,22 @@ Send an email to `79991234567@sms-gateway.local` on port `2525`; the message bod
 
 Configuration is loaded from environment variables (double-underscore nesting) or an optional YAML file via `CONFIG_PATH`.
 
-| Variable                     | Default                                | Description                                   |
-| ---------------------------- | -------------------------------------- | --------------------------------------------- |
-| `HTTP__ADDRESS`              | `127.0.0.1:3000`                       | HTTP API listen address                       |
-| `HTTP__OPENAPI__ENABLED`     | `true`                                 | Enable Swagger UI at `/api/v1/docs`           |
-| `SMTP__HOST`                 | `127.0.0.1`                            | SMTP listen address                           |
-| `SMTP__PORT`                 | `587`                                  | SMTP port                                     |
-| `SMTP__DOMAIN`               | `example.com`                          | Allowed recipient domain                      |
-| `SMTP__TLS_CERT`             | *(empty)*                              | TLS cert path (STARTTLS)                      |
-| `SMTP__TLS_KEY`              | *(empty)*                              | TLS key path                                  |
-| `SMSGATE__URL`               | `https://api.sms-gate.app/3rdparty/v1` | SMSGate API base URL                          |
-| `SMSGATE__SKIP_PHONE_VALIDATION` | `false`                            | Skip phone number validation                  |
-| `CONFIG_PATH`                | *(empty)*                              | Optional YAML config file path                |
+| Variable                         | Default                                | Description                                            |
+| -------------------------------- | -------------------------------------- | ------------------------------------------------------ |
+| `HTTP__ADDRESS`                  | `127.0.0.1:3000`                       | HTTP API listen address                                |
+| `HTTP__PROXY_HEADER`             | `X-Forwarded-For`                      | Header for client IP behind a proxy                    |
+| `HTTP__PROXIES`                  | *(unset)*                              | Trusted proxies (comma-separated); enables proxy trust |
+| `HTTP__OPENAPI__ENABLED`         | `true`                                 | Enable Swagger UI at `/api/v1/docs`                    |
+| `HTTP__OPENAPI__PUBLIC_HOST`     | *(empty)*                              | Public host used in generated OpenAPI links            |
+| `HTTP__OPENAPI__PUBLIC_PATH`     | *(empty)*                              | Public base path for OpenAPI links                     |
+| `SMTP__HOST`                     | `127.0.0.1`                            | SMTP listen address                                    |
+| `SMTP__PORT`                     | `587`                                  | SMTP port                                              |
+| `SMTP__DOMAIN`                   | `example.com`                          | Allowed recipient domain                               |
+| `SMTP__TLS_CERT`                 | *(empty)*                              | TLS cert path (STARTTLS)                               |
+| `SMTP__TLS_KEY`                  | *(empty)*                              | TLS key path                                           |
+| `SMSGATE__URL`                   | `https://api.sms-gate.app/3rdparty/v1` | SMSGate API base URL                                   |
+| `SMSGATE__SKIP_PHONE_VALIDATION` | `false`                                | Skip phone validation on SMSGate API requests          |
+| `CONFIG_PATH`                    | *(empty)*                              | Optional YAML config file path                         |
 
 Full reference: [Email to SMS](https://docs.sms-gate.app/services/email-to-sms/).
 
@@ -81,18 +85,18 @@ docker run -d --name email-to-sms \
   ghcr.io/android-sms-gateway/email-to-sms:latest
 ```
 
-> **Note:** SMTP `AUTH PLAIN` is accepted before STARTTLS, so credentials cross the published port in cleartext. On untrusted networks, restrict the published port (e.g. `-p 127.0.0.1:2525:2525`) or terminate TLS in front of the container.
+> **Note:** With `SMTP__TLS_CERT`/`SMTP__TLS_KEY` set, `AUTH PLAIN` is only accepted after STARTTLS. Without TLS configured, credentials cross the connection in cleartext — run only on trusted/local networks or terminate TLS in front of the container.
 
 ## 🔌 API Overview
 
-| Method | Path              | Description                                   |
-| ------ | ----------------- | --------------------------------------------- |
-| GET    | `/health`         | Liveness probe (same as `/health/live`)       |
-| GET    | `/health/live`    | Liveness probe                                |
-| GET    | `/health/ready`   | Readiness probe                               |
-| GET    | `/health/startup` | Startup probe                                 |
-| GET    | `/metrics`        | Prometheus metrics                            |
-| GET    | `/api/v1/docs`    | Swagger/OpenAPI documentation                 |
+| Method | Path              | Description                             |
+| ------ | ----------------- | --------------------------------------- |
+| GET    | `/health`         | Liveness probe (same as `/health/live`) |
+| GET    | `/health/live`    | Liveness probe                          |
+| GET    | `/health/ready`   | Readiness probe                         |
+| GET    | `/health/startup` | Startup probe                           |
+| GET    | `/metrics`        | Prometheus metrics                      |
+| GET    | `/api/v1/docs`    | Swagger/OpenAPI documentation           |
 
 ## 📚 Documentation
 
